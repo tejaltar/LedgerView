@@ -1,0 +1,375 @@
+Date,Merchant,Description,Amount
+2025-01-03,Whole Foods Market,Grocery purchase,131.04
+2025-01-07,Trader Joe’s Market,Grocery purchase,85.12
+2025-01-10,Juniper Bistro,Restaurant purchase,69.51
+2025-01-11,Spotify,Subscription,12.99
+2025-01-12,Netflix,Subscription,17.99
+2025-01-14,Amazon,Online shopping,177.58
+2025-01-15,Juniper Bistro,Restaurant purchase,83.44
+2025-01-16,Lyft,Rideshare,54.77
+2025-01-17,Grand Cinema,Cinema tickets,31.22
+2025-01-19,Greenway Market,Grocery purchase,129.64
+2025-01-20,Union Bakery,Bakery purchase,29.77
+2025-01-21,Delta Airlines,Airline ticket,235.28
+2025-01-23,Fieldwork Store,Shopping purchase,160.44
+2025-01-24,Bluebird Hotel,Hotel stay,156.24
+2025-01-27,Amazon,Merchant refund,-35
+2025-01-27,Explorer Credit,Payment thank you,-1280
+2025-02-03,Whole Foods Market,Grocery purchase,157.08
+2025-02-07,Trader Joe’s Market,Grocery purchase,93.8
+2025-02-10,Juniper Bistro,Restaurant purchase,76.02
+2025-02-11,Spotify,Subscription,12.99
+2025-02-12,Netflix,Subscription,17.99
+2025-02-14,Amazon,Online shopping,214.03
+2025-02-15,Juniper Bistro,Restaurant purchase,92.12
+2025-02-16,Lyft,Rideshare,59.98
+2025-02-17,Grand Cinema,Cinema tickets,35.56
+2025-02-19,Greenway Market,Grocery purchase,138.32
+2025-02-20,Union Bakery,Bakery purchase,32.67
+2025-02-21,Delta Airlines,Airline ticket,289.97
+2025-02-23,Fieldwork Store,Shopping purchase,186.48
+2025-02-24,Bluebird Hotel,Hotel stay,182.28
+2025-02-27,Amazon,Merchant refund,-35
+2025-02-27,Explorer Credit,Payment thank you,-1280
+2025-03-03,Whole Foods Market,Grocery purchase,183.12
+2025-03-07,Trader Joe’s Market,Grocery purchase,102.48
+2025-03-10,Juniper Bistro,Restaurant purchase,82.53
+2025-03-11,Spotify,Subscription,12.99
+2025-03-12,Netflix,Subscription,17.99
+2025-03-14,Amazon,Online shopping,250.49
+2025-03-15,Juniper Bistro,Restaurant purchase,100.8
+2025-03-16,Lyft,Rideshare,65.18
+2025-03-17,Grand Cinema,Cinema tickets,39.9
+2025-03-19,Greenway Market,Grocery purchase,147.0
+2025-03-20,Union Bakery,Bakery purchase,35.56
+2025-03-21,Delta Airlines,Airline ticket,344.65
+2025-03-23,Fieldwork Store,Shopping purchase,212.52
+2025-03-24,Bluebird Hotel,Hotel stay,208.32
+2025-03-27,Amazon,Merchant refund,-35
+2025-03-27,Explorer Credit,Payment thank you,-1280
+2025-04-03,Whole Foods Market,Grocery purchase,209.16
+2025-04-07,Trader Joe’s Market,Grocery purchase,111.16
+2025-04-10,Juniper Bistro,Restaurant purchase,89.04
+2025-04-11,Spotify,Subscription,12.99
+2025-04-12,Netflix,Subscription,17.99
+2025-04-14,Amazon,Online shopping,286.94
+2025-04-15,Juniper Bistro,Restaurant purchase,109.48
+2025-04-16,Lyft,Rideshare,70.39
+2025-04-17,Grand Cinema,Cinema tickets,44.24
+2025-04-19,Greenway Market,Grocery purchase,155.68
+2025-04-20,Union Bakery,Bakery purchase,38.45
+2025-04-21,Delta Airlines,Airline ticket,399.34
+2025-04-23,Fieldwork Store,Shopping purchase,238.56
+2025-04-24,Bluebird Hotel,Hotel stay,234.36
+2025-04-27,Amazon,Merchant refund,-35
+2025-04-27,Explorer Credit,Payment thank you,-1280
+2025-05-03,Whole Foods Market,Grocery purchase,235.2
+2025-05-07,Trader Joe’s Market,Grocery purchase,119.84
+2025-05-10,Juniper Bistro,Restaurant purchase,95.55
+2025-05-11,Spotify,Subscription,12.99
+2025-05-12,Netflix,Subscription,17.99
+2025-05-14,Amazon,Online shopping,323.4
+2025-05-15,Juniper Bistro,Restaurant purchase,118.16
+2025-05-16,Lyft,Rideshare,75.6
+2025-05-17,Grand Cinema,Cinema tickets,48.58
+2025-05-19,Greenway Market,Grocery purchase,164.36
+2025-05-20,Union Bakery,Bakery purchase,41.35
+2025-05-21,Delta Airlines,Airline ticket,454.02
+2025-05-23,Fieldwork Store,Shopping purchase,264.6
+2025-05-24,Bluebird Hotel,Hotel stay,260.4
+2025-05-27,Amazon,Merchant refund,-35
+2025-05-27,Explorer Credit,Payment thank you,-1280
+2025-06-03,Whole Foods Market,Grocery purchase,118.44
+2025-06-07,Trader Joe’s Market,Grocery purchase,80.92
+2025-06-10,Juniper Bistro,Restaurant purchase,66.36
+2025-06-11,Spotify,Subscription,12.99
+2025-06-12,Netflix,Subscription,17.99
+2025-06-14,Amazon,Online shopping,159.94
+2025-06-15,Juniper Bistro,Restaurant purchase,79.24
+2025-06-16,Lyft,Rideshare,52.25
+2025-06-17,Grand Cinema,Cinema tickets,29.12
+2025-06-19,Greenway Market,Grocery purchase,125.44
+2025-06-20,Union Bakery,Bakery purchase,28.37
+2025-06-21,Delta Airlines,Airline ticket,208.82
+2025-06-23,Fieldwork Store,Shopping purchase,147.84
+2025-06-24,Bluebird Hotel,Hotel stay,143.64
+2025-06-27,Amazon,Merchant refund,-35
+2025-06-27,Explorer Credit,Payment thank you,-1280
+2025-07-03,Whole Foods Market,Grocery purchase,144.48
+2025-07-07,Trader Joe’s Market,Grocery purchase,89.6
+2025-07-10,Juniper Bistro,Restaurant purchase,72.87
+2025-07-11,Spotify,Subscription,12.99
+2025-07-12,Netflix,Subscription,17.99
+2025-07-14,Amazon,Online shopping,196.39
+2025-07-15,Juniper Bistro,Restaurant purchase,87.92
+2025-07-16,Lyft,Rideshare,57.46
+2025-07-17,Grand Cinema,Cinema tickets,33.46
+2025-07-19,Greenway Market,Grocery purchase,134.12
+2025-07-20,Union Bakery,Bakery purchase,31.27
+2025-07-21,Delta Airlines,Airline ticket,263.51
+2025-07-23,Fieldwork Store,Shopping purchase,173.88
+2025-07-24,Bluebird Hotel,Hotel stay,169.68
+2025-07-27,Amazon,Merchant refund,-35
+2025-07-27,Explorer Credit,Payment thank you,-1280
+2025-08-03,Whole Foods Market,Grocery purchase,170.52
+2025-08-07,Trader Joe’s Market,Grocery purchase,98.28
+2025-08-10,Juniper Bistro,Restaurant purchase,79.38
+2025-08-11,Spotify,Subscription,12.99
+2025-08-12,Netflix,Subscription,17.99
+2025-08-14,Amazon,Online shopping,232.85
+2025-08-15,Juniper Bistro,Restaurant purchase,96.6
+2025-08-16,Lyft,Rideshare,62.66
+2025-08-17,Grand Cinema,Cinema tickets,37.8
+2025-08-19,Greenway Market,Grocery purchase,142.8
+2025-08-20,Union Bakery,Bakery purchase,34.16
+2025-08-21,Delta Airlines,Airline ticket,318.19
+2025-08-23,Fieldwork Store,Shopping purchase,199.92
+2025-08-24,Bluebird Hotel,Hotel stay,195.72
+2025-08-27,Amazon,Merchant refund,-35
+2025-08-27,Explorer Credit,Payment thank you,-1280
+2025-09-03,Whole Foods Market,Grocery purchase,196.56
+2025-09-07,Trader Joe’s Market,Grocery purchase,106.96
+2025-09-10,Juniper Bistro,Restaurant purchase,85.89
+2025-09-11,Spotify,Subscription,12.99
+2025-09-12,Netflix,Subscription,17.99
+2025-09-14,Amazon,Online shopping,269.3
+2025-09-15,Juniper Bistro,Restaurant purchase,105.28
+2025-09-16,Lyft,Rideshare,67.87
+2025-09-17,Grand Cinema,Cinema tickets,42.14
+2025-09-19,Greenway Market,Grocery purchase,151.48
+2025-09-20,Union Bakery,Bakery purchase,37.05
+2025-09-21,Delta Airlines,Airline ticket,372.88
+2025-09-23,Fieldwork Store,Shopping purchase,225.96
+2025-09-24,Bluebird Hotel,Hotel stay,221.76
+2025-09-27,Amazon,Merchant refund,-35
+2025-09-27,Explorer Credit,Payment thank you,-1280
+2025-10-03,Whole Foods Market,Grocery purchase,222.6
+2025-10-07,Trader Joe’s Market,Grocery purchase,115.64
+2025-10-10,Juniper Bistro,Restaurant purchase,92.4
+2025-10-11,Spotify,Subscription,12.99
+2025-10-12,Netflix,Subscription,17.99
+2025-10-14,Amazon,Online shopping,305.76
+2025-10-15,Juniper Bistro,Restaurant purchase,113.96
+2025-10-16,Lyft,Rideshare,73.08
+2025-10-17,Grand Cinema,Cinema tickets,46.48
+2025-10-19,Greenway Market,Grocery purchase,160.16
+2025-10-20,Union Bakery,Bakery purchase,39.95
+2025-10-21,Delta Airlines,Airline ticket,427.56
+2025-10-23,Fieldwork Store,Shopping purchase,252.0
+2025-10-24,Bluebird Hotel,Hotel stay,247.8
+2025-10-27,Amazon,Merchant refund,-35
+2025-10-27,Explorer Credit,Payment thank you,-1280
+2025-11-03,Whole Foods Market,Grocery purchase,105.84
+2025-11-07,Trader Joe’s Market,Grocery purchase,76.72
+2025-11-10,Juniper Bistro,Restaurant purchase,63.21
+2025-11-11,Spotify,Subscription,12.99
+2025-11-12,Netflix,Subscription,17.99
+2025-11-14,Amazon,Online shopping,142.3
+2025-11-15,Juniper Bistro,Restaurant purchase,75.04
+2025-11-16,Lyft,Rideshare,49.73
+2025-11-17,Grand Cinema,Cinema tickets,27.02
+2025-11-19,Greenway Market,Grocery purchase,121.24
+2025-11-20,Union Bakery,Bakery purchase,26.97
+2025-11-21,Delta Airlines,Airline ticket,182.36
+2025-11-23,Fieldwork Store,Shopping purchase,135.24
+2025-11-24,Bluebird Hotel,Hotel stay,131.04
+2025-11-27,Amazon,Merchant refund,-35
+2025-11-27,Explorer Credit,Payment thank you,-1280
+2025-12-03,Whole Foods Market,Grocery purchase,131.88
+2025-12-07,Trader Joe’s Market,Grocery purchase,85.4
+2025-12-10,Juniper Bistro,Restaurant purchase,69.72
+2025-12-11,Spotify,Subscription,12.99
+2025-12-12,Netflix,Subscription,17.99
+2025-12-14,Amazon,Online shopping,178.75
+2025-12-15,Juniper Bistro,Restaurant purchase,83.72
+2025-12-16,Lyft,Rideshare,54.94
+2025-12-17,Grand Cinema,Cinema tickets,31.36
+2025-12-19,Greenway Market,Grocery purchase,129.92
+2025-12-20,Union Bakery,Bakery purchase,29.87
+2025-12-21,Delta Airlines,Airline ticket,237.05
+2025-12-23,Fieldwork Store,Shopping purchase,161.28
+2025-12-24,Bluebird Hotel,Hotel stay,157.08
+2025-12-27,Amazon,Merchant refund,-35
+2025-12-27,Explorer Credit,Payment thank you,-1280
+2026-01-03,Whole Foods Market,Grocery purchase,156
+2026-01-07,Trader Joe’s Market,Grocery purchase,101.33
+2026-01-10,Juniper Bistro,Restaurant purchase,82.75
+2026-01-11,Spotify,Subscription,12.99
+2026-01-12,Netflix,Subscription,17.99
+2026-01-14,Amazon,Online shopping,211.4
+2026-01-15,Juniper Bistro,Restaurant purchase,99.33
+2026-01-16,Lyft,Rideshare,65.2
+2026-01-17,Grand Cinema,Cinema tickets,37.17
+2026-01-19,Greenway Market,Grocery purchase,154.33
+2026-01-20,Union Bakery,Bakery purchase,35.44
+2026-01-21,Delta Airlines,Airline ticket,280.1
+2026-01-23,Fieldwork Store,Shopping purchase,191
+2026-01-24,Bluebird Hotel,Hotel stay,186
+2026-01-27,Amazon,Merchant refund,-35
+2026-01-27,Explorer Credit,Payment thank you,-1280
+2026-02-03,Whole Foods Market,Grocery purchase,187
+2026-02-07,Trader Joe’s Market,Grocery purchase,111.67
+2026-02-10,Juniper Bistro,Restaurant purchase,90.5
+2026-02-11,Spotify,Subscription,12.99
+2026-02-12,Netflix,Subscription,17.99
+2026-02-14,Amazon,Online shopping,254.8
+2026-02-15,Juniper Bistro,Restaurant purchase,109.67
+2026-02-16,Lyft,Rideshare,71.4
+2026-02-17,Grand Cinema,Cinema tickets,42.33
+2026-02-19,Greenway Market,Grocery purchase,164.67
+2026-02-20,Union Bakery,Bakery purchase,38.89
+2026-02-21,Delta Airlines,Airline ticket,345.2
+2026-02-23,Fieldwork Store,Shopping purchase,222
+2026-02-24,Bluebird Hotel,Hotel stay,217
+2026-02-27,Amazon,Merchant refund,-35
+2026-02-27,Explorer Credit,Payment thank you,-1280
+2026-03-03,Whole Foods Market,Grocery purchase,218
+2026-03-07,Trader Joe’s Market,Grocery purchase,122.0
+2026-03-10,Juniper Bistro,Restaurant purchase,98.25
+2026-03-11,Spotify,Subscription,12.99
+2026-03-12,Netflix,Subscription,17.99
+2026-03-14,Amazon,Online shopping,298.2
+2026-03-15,Juniper Bistro,Restaurant purchase,120.0
+2026-03-16,Lyft,Rideshare,77.6
+2026-03-17,Grand Cinema,Cinema tickets,47.5
+2026-03-19,Greenway Market,Grocery purchase,175.0
+2026-03-20,Union Bakery,Bakery purchase,42.33
+2026-03-21,Delta Airlines,Airline ticket,410.3
+2026-03-23,Fieldwork Store,Shopping purchase,253
+2026-03-24,Bluebird Hotel,Hotel stay,248
+2026-03-27,Amazon,Merchant refund,-35
+2026-03-27,Explorer Credit,Payment thank you,-1280
+2026-04-03,Whole Foods Market,Grocery purchase,249
+2026-04-07,Trader Joe’s Market,Grocery purchase,132.33
+2026-04-10,Juniper Bistro,Restaurant purchase,106.0
+2026-04-11,Spotify,Subscription,12.99
+2026-04-12,Netflix,Subscription,17.99
+2026-04-14,Amazon,Online shopping,341.6
+2026-04-15,Juniper Bistro,Restaurant purchase,130.33
+2026-04-16,Lyft,Rideshare,83.8
+2026-04-17,Grand Cinema,Cinema tickets,52.67
+2026-04-19,Greenway Market,Grocery purchase,185.33
+2026-04-20,Union Bakery,Bakery purchase,45.78
+2026-04-21,Delta Airlines,Airline ticket,475.4
+2026-04-23,Fieldwork Store,Shopping purchase,284
+2026-04-24,Bluebird Hotel,Hotel stay,279
+2026-04-27,Amazon,Merchant refund,-35
+2026-04-27,Explorer Credit,Payment thank you,-1280
+2026-05-03,Whole Foods Market,Grocery purchase,280
+2026-05-07,Trader Joe’s Market,Grocery purchase,142.67
+2026-05-10,Juniper Bistro,Restaurant purchase,113.75
+2026-05-11,Spotify,Subscription,12.99
+2026-05-12,Netflix,Subscription,17.99
+2026-05-14,Amazon,Online shopping,385.0
+2026-05-15,Juniper Bistro,Restaurant purchase,140.67
+2026-05-16,Lyft,Rideshare,90.0
+2026-05-17,Grand Cinema,Cinema tickets,57.83
+2026-05-19,Greenway Market,Grocery purchase,195.67
+2026-05-20,Union Bakery,Bakery purchase,49.22
+2026-05-21,Delta Airlines,Airline ticket,540.5
+2026-05-23,Fieldwork Store,Shopping purchase,315
+2026-05-24,Bluebird Hotel,Hotel stay,310
+2026-05-27,Amazon,Merchant refund,-35
+2026-05-27,Explorer Credit,Payment thank you,-1280
+2026-06-03,Whole Foods Market,Grocery purchase,141
+2026-06-07,Trader Joe’s Market,Grocery purchase,96.33
+2026-06-10,Juniper Bistro,Restaurant purchase,79.0
+2026-06-11,Spotify,Subscription,12.99
+2026-06-12,Netflix,Subscription,17.99
+2026-06-14,Amazon,Online shopping,190.4
+2026-06-15,Juniper Bistro,Restaurant purchase,94.33
+2026-06-16,Lyft,Rideshare,62.2
+2026-06-17,Grand Cinema,Cinema tickets,34.67
+2026-06-19,Greenway Market,Grocery purchase,149.33
+2026-06-20,Union Bakery,Bakery purchase,33.78
+2026-06-21,Delta Airlines,Airline ticket,248.6
+2026-06-23,Fieldwork Store,Shopping purchase,176
+2026-06-24,Bluebird Hotel,Hotel stay,171
+2026-06-27,Amazon,Merchant refund,-35
+2026-06-27,Explorer Credit,Payment thank you,-1280
+2026-07-03,Whole Foods Market,Grocery purchase,172
+2026-07-07,Trader Joe’s Market,Grocery purchase,106.67
+2026-07-10,Juniper Bistro,Restaurant purchase,86.75
+2026-07-11,Spotify,Subscription,12.99
+2026-07-12,Netflix,Subscription,17.99
+2026-07-14,Amazon,Online shopping,233.8
+2026-07-15,Juniper Bistro,Restaurant purchase,104.67
+2026-07-16,Lyft,Rideshare,68.4
+2026-07-17,Grand Cinema,Cinema tickets,39.83
+2026-07-19,Greenway Market,Grocery purchase,159.67
+2026-07-20,Union Bakery,Bakery purchase,37.22
+2026-07-21,Delta Airlines,Airline ticket,313.7
+2026-07-23,Fieldwork Store,Shopping purchase,207
+2026-07-24,Bluebird Hotel,Hotel stay,202
+2026-07-27,Amazon,Merchant refund,-35
+2026-07-27,Explorer Credit,Payment thank you,-1280
+2026-08-03,Whole Foods Market,Grocery purchase,203
+2026-08-07,Trader Joe’s Market,Grocery purchase,117.0
+2026-08-10,Juniper Bistro,Restaurant purchase,94.5
+2026-08-11,Spotify,Subscription,12.99
+2026-08-12,Netflix,Subscription,17.99
+2026-08-14,Amazon,Online shopping,277.2
+2026-08-15,Juniper Bistro,Restaurant purchase,115.0
+2026-08-16,Lyft,Rideshare,74.6
+2026-08-17,Grand Cinema,Cinema tickets,45.0
+2026-08-19,Greenway Market,Grocery purchase,170.0
+2026-08-20,Union Bakery,Bakery purchase,40.67
+2026-08-21,Delta Airlines,Airline ticket,378.8
+2026-08-23,Fieldwork Store,Shopping purchase,238
+2026-08-24,Bluebird Hotel,Hotel stay,233
+2026-08-27,Amazon,Merchant refund,-35
+2026-08-27,Explorer Credit,Payment thank you,-1280
+2026-09-03,Whole Foods Market,Grocery purchase,234
+2026-09-07,Trader Joe’s Market,Grocery purchase,127.33
+2026-09-10,Juniper Bistro,Restaurant purchase,102.25
+2026-09-11,Spotify,Subscription,12.99
+2026-09-12,Netflix,Subscription,17.99
+2026-09-14,Amazon,Online shopping,320.6
+2026-09-15,Juniper Bistro,Restaurant purchase,125.33
+2026-09-16,Lyft,Rideshare,80.8
+2026-09-17,Grand Cinema,Cinema tickets,50.17
+2026-09-19,Greenway Market,Grocery purchase,180.33
+2026-09-20,Union Bakery,Bakery purchase,44.11
+2026-09-21,Delta Airlines,Airline ticket,443.9
+2026-09-23,Fieldwork Store,Shopping purchase,269
+2026-09-24,Bluebird Hotel,Hotel stay,264
+2026-09-27,Amazon,Merchant refund,-35
+2026-09-27,Explorer Credit,Payment thank you,-1280
+2026-10-03,Whole Foods Market,Grocery purchase,265
+2026-10-07,Trader Joe’s Market,Grocery purchase,137.67
+2026-10-10,Juniper Bistro,Restaurant purchase,110.0
+2026-10-11,Spotify,Subscription,12.99
+2026-10-12,Netflix,Subscription,17.99
+2026-10-14,Amazon,Online shopping,364.0
+2026-10-15,Juniper Bistro,Restaurant purchase,135.67
+2026-10-16,Lyft,Rideshare,87.0
+2026-10-17,Grand Cinema,Cinema tickets,55.33
+2026-10-19,Greenway Market,Grocery purchase,190.67
+2026-10-20,Union Bakery,Bakery purchase,47.56
+2026-10-21,Delta Airlines,Airline ticket,509.0
+2026-10-23,Fieldwork Store,Shopping purchase,300
+2026-10-24,Bluebird Hotel,Hotel stay,295
+2026-10-27,Amazon,Merchant refund,-35
+2026-10-27,Explorer Credit,Payment thank you,-1280
+2026-11-03,Whole Foods Market,Grocery purchase,126
+2026-11-07,Trader Joe’s Market,Grocery purchase,91.33
+2026-11-10,Juniper Bistro,Restaurant purchase,75.25
+2026-11-11,Spotify,Subscription,12.99
+2026-11-12,Netflix,Subscription,17.99
+2026-11-14,Amazon,Online shopping,169.4
+2026-11-15,Juniper Bistro,Restaurant purchase,89.33
+2026-11-16,Lyft,Rideshare,59.2
+2026-11-17,Grand Cinema,Cinema tickets,32.17
+2026-11-19,Greenway Market,Grocery purchase,144.33
+2026-11-20,Union Bakery,Bakery purchase,32.11
+2026-11-21,Delta Airlines,Airline ticket,217.1
+2026-11-23,Fieldwork Store,Shopping purchase,161
+2026-11-24,Bluebird Hotel,Hotel stay,156
+2026-11-27,Amazon,Merchant refund,-35
+2026-11-27,Explorer Credit,Payment thank you,-1280
+2026-12-03,Whole Foods Market,Grocery purchase,157
+2026-12-07,Trader Joe’s Market,Grocery purchase,101.67
+2026-12-10,Juniper Bistro,Restaurant purchase,83.0
+2026-12-11,Spotify,Subscription,12.99
+2026-12-12,Delta Airlines,Airline ticket,455
+2026-12-12,Netflix,Subscription,17.99
