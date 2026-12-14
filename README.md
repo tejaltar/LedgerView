@@ -1,58 +1,51 @@
 # LedgerView
 
-A local-first financial tracker with bank and credit card CSV imports, five spending dashboards, a consolidated export, and Groq-powered chat.
+A Streamlit financial tracker for bank and credit card CSVs. It consolidates transactions into one ledger, shows five spending dashboards, exports the data as CSV, and uses Groq for spending chat.
 
 ## Run locally
 
 From the project folder, use Python 3.10 or newer.
 
 ```sh
-python3 -B server.py
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run streamlit_app.py
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The app starts with the bundled sample statements when this browser has no saved uploads or only an import of the standalone test bank statement. The browser loads pinned Pyodide and Plotly assets from their public CDNs.
+Open [http://127.0.0.1:8501](http://127.0.0.1:8501). LedgerView opens with fictional statements when no other uploads have been saved. **Use sample data** also loads the demo on demand.
+
+## Import and review statements
+
+1. Open **Data upload** and add one or more CSVs up to 15 MB each. Use a date and either a signed amount or debit and credit columns.
+2. Assign each CSV an account name and type. Reuse an account name for statements from the same account. A signed bank export normally shows spending as negative and a signed credit card export shows spending as positive. Use **Reverse amount signs** if the file uses the opposite convention.
+3. Review the automatically consolidated preview, resolve flagged transfers and matching accounts, and select **Confirm import**. **Clear files** clears the queue or closes the sample view. **Export CSV** downloads the current ledger.
+4. Use the sidebar to explore monthly and yearly overviews, categories, accounts, recurring charges, and spending chat. Savings is income minus net spending. Annual comparisons for a year in progress use the same elapsed period last year.
+
+Coverage dates are optional and help distinguish a period with zero spending from a gap in the statements.
+
+### Storage and migration
+
+Uploaded CSV contents pass to the Streamlit process and are processed in memory. LedgerView makes no bank connections and saves only confirmed, normalized transaction records and coverage dates. The default loopback server stores those records locally in `.ledgerview/ledger.sqlite3`. If the server is configured to listen on a non-loopback address, it uses session-only storage instead.
+
+If you have data in the earlier browser version, export its ledger as CSV and upload that export in Streamlit. LedgerView recognizes its own export format and keeps the recorded accounts, transaction types, and amount signs. Exported CSVs do not carry verified coverage dates. The previous interface remains available through `python3 -B server.py`. Use the same address and port you previously used to access that browser ledger.
 
 ## Set up Groq chat
 
-Use a project virtual environment for chat. The dependency lets Python verify Groq's HTTPS certificate against the operating system's trusted certificates, including the macOS Keychain. [Truststore documentation](https://truststore.readthedocs.io/en/latest/)
+Create a key in the [Groq Console](https://console.groq.com/keys). From the project folder in zsh, set the key before starting Streamlit.
 
 ```zsh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+read -rs 'GROQ_API_KEY?Paste your Groq API key: '
+printf '\n'
+export GROQ_API_KEY
+.venv/bin/python -m streamlit run streamlit_app.py
 ```
 
-1. Sign in, select **Create API Key**, and copy the key. [Groq API Keys](https://console.groq.com/keys)
-2. If the tracker is already running, stop it with **Ctrl+C** in the terminal where it was started. In a zsh terminal opened in the project folder, run the commands below. Paste the key when prompted and press Enter. The terminal hides it as you type.
-
-   ```zsh
-   read -rs 'GROQ_API_KEY?Paste your Groq API key: '
-   printf '\n'
-   export GROQ_API_KEY
-   .venv/bin/python -B server.py
-   ```
-
-3. At [http://127.0.0.1:8000](http://127.0.0.1:8000), open **Spending chat** and try **“What changed this month?”** with the sample data.
-
-The key is set for the current terminal session. The optional `GROQ_MODEL` overrides the default model, `openai/gpt-oss-20b`. CSV import and all five dashboards work without an API key.
-
-If you previously imported personal statements at port `8765`, start the server with `.venv/bin/python -B server.py --port 8765` and open [http://127.0.0.1:8765](http://127.0.0.1:8765) to keep using the same browser storage.
-
-## Importing statements
-
-- Open **Data upload** for file guidelines and the statement picker. Adding a CSV replaces the sample view with your uploads and clears complete copies of bundled samples from the saved ledger, even under different account names. Assign each file to an account and select **Bank account** or **Credit card**. Reuse the same account name and type across statements from one account.
-- The importer accepts common variations of date, description, amount, debit, credit, and merchant headers. Signed bank exports normally show spending as negative and card exports show it as positive. Use **Reverse amount signs** for a signed CSV with the opposite convention.
-- Supply the statement coverage dates if you want chat to distinguish zero-spend months from missing months when calculating averages. The first version reports in USD.
-- **Consolidated transactions** updates automatically as you add files or edit their settings. Resolve flagged transfers and select **Confirm import** to save and update the dashboards. **Clear files** clears queued files or the sample view. **Use sample data** loads the demo on demand. **Export CSV** downloads the active saved or sample dataset.
-- If a statement matches rows saved under a different account name, use the saved name or confirm that it belongs to a separate account. If you already imported the same history under two names, **Matching saved accounts** lets you choose the name to keep and merge the duplicate rows.
-
-Uploaded statement files are read and processed in browser memory. Confirmed normalized transactions and coverage dates are saved in IndexedDB on the same browser and origin. Chat transmits questions, recent chat messages, and derived metrics through the server to Groq. The app uses manual CSV imports and has no bank connections.
+The optional `GROQ_MODEL` overrides the default `openai/gpt-oss-20b`. Chat sends questions, recent chat messages, and derived metrics to Groq. The key stays in the Streamlit process.
 
 ## Development
 
-The pure Python functions in `static/finance.py` run in a browser worker and can also be imported from regular Python. The HTTP server serves the app and forwards chat requests through `utils/llm_agent.py`.
-
 ```sh
-python3 -B -m unittest discover -s tests -v
+.venv/bin/python -B -m unittest discover -s tests -v
 ```
 
-See [the architecture diagram](Design/Architecture.md).
+See the [architecture diagram](Design/Architecture.md).

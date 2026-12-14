@@ -1,2 +1,4 @@
 .venv/
 __pycache__/
+.ledgerview/
+.streamlit/secrets.toml

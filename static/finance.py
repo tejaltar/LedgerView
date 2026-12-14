@@ -12,7 +12,7 @@ from hashlib import sha256
 
 CATEGORIES = (
     "dining", "groceries", "transport", "travel", "shopping", "subscriptions",
-    "utilities", "entertainment", "health", "income", "other",
+    "utilities", "housing", "entertainment", "health", "income", "other",
 )
 EXPORT_FIELDS = (
     "date", "merchant", "description", "category", "amount",
@@ -30,6 +30,7 @@ HEADERS = {
     "notes": ("notes", "note"),
 }
 KEYWORDS = (
+    ("housing", r"\b(?:housing|rent|mortgage)\b"),
     ("groceries", "market|grocery|groceries|whole foods|trader joe|safeway|aldi|kroger"),
     ("dining", "cafe|coffee|restaurant|pizza|doordash|grill|bistro|bakery|kitchen|taco"),
     ("subscriptions", "netflix|spotify|icloud|notion|adobe|hulu|subscription|disney"),
@@ -452,16 +453,21 @@ def _month_shift(value, difference):
 
 def _summary(rows):
     categories, accounts = defaultdict(int), defaultdict(int)
-    count = refunds = 0
+    count = refunds = income = transaction_count = 0
     for row in rows:
+        transaction_count += 1
+        if row["type"] == "income":
+            income -= row["amount_cents"]
         if row["type"] in {"expense", "refund"}:
             categories[row["category"]] += row["amount_cents"]
             accounts[row["account_id"]] += row["amount_cents"]
             count += row["type"] == "expense"
             if row["type"] == "refund":
                 refunds -= row["amount_cents"]
-    return {"total_cents": sum(categories.values()), "expense_count": count,
-            "refunds_cents": refunds, "categories": dict(categories), "accounts": dict(accounts)}
+    total = sum(categories.values())
+    return {"total_cents": total, "expense_count": count, "transaction_count": transaction_count,
+            "income_cents": income, "savings_cents": income - total, "refunds_cents": refunds,
+            "categories": dict(categories), "accounts": dict(accounts)}
 
 
 def _merge_coverage(spans):

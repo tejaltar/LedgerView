@@ -112,7 +112,7 @@ class FinanceTests(unittest.TestCase):
         rows, coverage = [], []
         for file in (ROOT / "static" / "sample").glob("*.csv"):
             kind = "credit_card" if file.stem.startswith("credit") else "bank"
-            account = "credit" if kind == "credit_card" else file.stem
+            account = "credit" if kind == "credit_card" else "checking" if file.stem == "housing-and-salary" else file.stem
             parsed = parse_statement(file.read_text(), account, kind)
             self.assertEqual(parsed["issues"], [])
             rows.extend(categorize_transactions(parsed["transactions"]))
@@ -129,7 +129,33 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(set(report["yearly"]), {"2025", "2026"})
         self.assertEqual(len(report["six_month_averages"]["included_months"]), 6)
         self.assertGreater(report["category_shares_pct"]["groceries"], 0)
+        self.assertEqual(report["selected"]["categories"]["housing"], 155000)
+        self.assertEqual(report["selected"]["income_cents"], 500000)
+        self.assertEqual(report["previous"]["income_cents"], 475000)
+        self.assertEqual(report["selected"]["savings_cents"], 500000 - report["selected"]["total_cents"])
         self.assertTrue(report["recurring"])
+
+    def test_income_and_savings_compare_month_and_same_elapsed_year(self):
+        checking = statement("Checking", "bank", """Date,Description,Amount
+2025-03-05,Salary deposit,1500
+2025-03-07,Housing rent,-900
+2025-04-25,Salary deposit,500
+2026-02-05,Salary deposit,1600
+2026-02-07,Housing rent,-950
+2026-03-05,Salary deposit,1800
+2026-03-07,Housing rent,-1000
+2026-03-08,Merchant refund,50
+2026-03-09,Transfer to savings,-200
+2026-03-10,Credit card payment,-250
+""")
+        report = reporting_snapshot(checking, "2026-03-15")
+        self.assertEqual((report["selected"]["income_cents"], report["selected"]["savings_cents"]),
+                         (180000, 85000))
+        self.assertEqual((report["previous"]["income_cents"], report["previous"]["savings_cents"]),
+                         (160000, 65000))
+        self.assertEqual(report["year_to_date"]["current"]["savings_cents"], 150000)
+        self.assertEqual(report["year_to_date"]["prior"]["savings_cents"], 60000)
+        self.assertEqual(report["yearly"]["2025"]["savings_cents"], 110000)
 
     def test_recover_duplicate_sample_accounts_under_new_names(self):
         original, renamed = [], []

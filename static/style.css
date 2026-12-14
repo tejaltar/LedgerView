@@ -58,6 +58,11 @@ input[type=month], input[type=date], select, .field-input { height: 37px; max-wi
 .filters select { width: 142px; }
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 2px 3px #32285206; min-width: 0; }
 .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 17px; }
+.overview-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.overview-kpis .kpi-value { font-size: clamp(24px, 2.25vw, 35px); }
+@media (min-width: 1080px) {
+  .overview-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .kpi { padding: 16px 18px 17px; }
 .kpi-label { display: flex; align-items: center; justify-content: space-between; color: var(--muted); gap: 8px; font-size: 13px; font-weight: 700; }
 .kpi-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--lavender); color: var(--accent-dark); display: grid; place-items: center; }
@@ -161,6 +166,7 @@ tr:last-child td { border-bottom: 0; }
   .kpi-label { font-size: 11px; min-height: 25px; }
   .kpi-icon { display: none; }
   .kpi-value { font-size: clamp(16px, 5vw, 24px); }
+  .overview-kpis .kpi-value { font-size: clamp(19px, 5vw, 27px); }
   .kpi-note { font-size: 10px; }
   .upload-actions { justify-content: flex-start; }
 }

@@ -14,9 +14,10 @@ const labels = {
 };
 const sampleFiles = [
     { name: "checking", account: "Everyday Checking", account_type: "bank" },
+    { name: "housing-and-salary", account: "Everyday Checking", account_type: "bank" },
     { name: "savings", account: "Reserve Savings", account_type: "bank" },
     { name: "credit", account: "Explorer Credit", account_type: "credit_card" },
-    { name: "credit-overlap", account: "Explorer Credit", account_type: "credit_card", overlap: true },
+    { name: "credit-overlap", account: "Explorer Credit", account_type: "credit_card" },
 ];
 const sampleDate = "2026-12-13";
 const confirmed = { transactions: [], coverage: [], revision: 0 };
@@ -146,6 +147,24 @@ const change = (current, prior) => {
     return `${difference > 0 ? "+" : ""}${difference.toFixed(1)}%`;
 };
 
+function overviewKpis(current, prior, currentPeriod, comparisonPeriod) {
+    const moneyTiles = [
+        ["Income", "income_cents", "account"],
+        ["Total spend", "total_cents", "change"],
+        ["Savings", "savings_cents", "savings"],
+    ].map(([label, field, glyph]) => {
+        const value = current?.[field] ?? 0;
+        if (!prior?.transaction_count) {
+            return kpi(label, money(value), `No data for ${comparisonPeriod}`, glyph);
+        }
+        const previous = prior[field];
+        const difference = signedMoney(value - previous);
+        const percent = previous > 0 ? ` (${change(value, previous)})` : "";
+        return kpi(label, money(value), `${difference}${percent} vs. ${comparisonPeriod}`, glyph);
+    }).join("");
+    return moneyTiles + kpi("Total transactions", count.format(current?.transaction_count ?? 0), currentPeriod, "list");
+}
+
 function monthKeys(year) {
     return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
 }
@@ -174,6 +193,9 @@ function redraw(content) {
 function monthly(report) {
     const year = state.month.slice(0, 4);
     const keys = monthKeys(year);
+    const priorMonth = new Date(state.month + "-01T00:00:00Z");
+    priorMonth.setUTCMonth(priorMonth.getUTCMonth() - 1);
+    const priorLabel = formatMonth(priorMonth.toISOString().slice(0, 7));
     const items = ranked(report.selected.categories).filter(([, amount]) => amount > 0).slice(0, 5);
     const max = items[0]?.[1] || 1;
     const categoryHtml = items.map(([category, value], index) =>
@@ -181,11 +203,8 @@ function monthly(report) {
         <strong>${money(value)}</strong><div class="track"><span style="width:${value / max * 100}%;background:${colors[index]}"></span></div></div>`).join("");
     const recent = ledger().transactions.filter((row) => row.date.startsWith(state.month)
         && (!state.account || row.account_id === state.account)).slice(-6).reverse();
-    redraw(`<div class="kpis">
-      ${kpi("Total spend", money(report.selected.total_cents), formatMonth(state.month), "account")}
-      ${kpi("Vs. previous month", change(report.selected.total_cents, report.previous.total_cents),
-        `${signedMoney(report.selected.total_cents - report.previous.total_cents)} difference`, "change")}
-      ${kpi("Transactions", count.format(report.selected.expense_count), "Expense transactions", "list")}
+    redraw(`<div class="kpis overview-kpis">
+      ${overviewKpis(report.selected, report.previous, formatMonth(state.month), priorLabel)}
     </div><div class="two-up">
       <article class="card">${heading("Spending by month", `Net spending across ${year}`)}<div class="chart" id="monthly-chart" aria-label="Spending by month bar chart"></div></article>
       <article class="card">${heading("Top categories", formatMonth(state.month))}
@@ -253,14 +272,14 @@ function recurring(report) {
 function yearly(report) {
     const year = Number(state.month.slice(0, 4));
     const isCurrent = String(year) === today().slice(0, 4);
-    const total = isCurrent ? report.year_to_date.current.total_cents : report.yearly[year]?.total_cents || 0;
-    const prior = isCurrent ? report.year_to_date.prior.total_cents : report.yearly[year - 1]?.total_cents || 0;
+    const currentSummary = isCurrent ? report.year_to_date.current : report.yearly[year];
+    const priorSummary = isCurrent ? report.year_to_date.prior : report.yearly[year - 1];
+    const currentPeriod = isCurrent ? "Year to date" : String(year);
+    const comparisonPeriod = isCurrent ? `same period in ${year - 1}` : String(year - 1);
     const entries = monthKeys(year);
     const previousEntries = monthKeys(year - 1);
-    redraw(`<div class="kpis">
-      ${kpi("Total spend", money(total), isCurrent ? "Year to date" : String(year), "account")}
-      ${kpi("Vs. prior year", change(total, prior), isCurrent ? "Same elapsed period" : String(year - 1), "change")}
-      ${kpi("Prior year spend", money(prior), isCurrent ? "Through " + formatDate(report.year_to_date.prior_end) : String(year - 1), "year")}</div>
+    redraw(`<div class="kpis overview-kpis">
+      ${overviewKpis(currentSummary, priorSummary, currentPeriod, comparisonPeriod)}</div>
       <article class="card">${heading("Monthly comparison", `${year} and ${year - 1}`)}
       <div class="chart" id="year-chart" aria-label="Yearly spending comparison bar chart"></div></article>`);
     const abbreviations = entries.map((key) => formatMonth(key, false));
@@ -339,11 +358,9 @@ async function readSampleStatements() {
 
 async function loadSample() {
     const statements = await readSampleStatements();
-    const coverage = [];
-    for (const { file, rows } of statements) {
-        if (!file.overlap) coverage.push({ account_id: rows[0].account_id, start: "2025-01-01", end: sampleDate });
-    }
     const transactions = statements.flatMap(({rows}) => rows);
+    const accounts = new Set(transactions.map((row) => row.account_id));
+    const coverage = Array.from(accounts, (account_id) => ({ account_id, start: "2025-01-01", end: sampleDate }));
     const combined = await consolidateTransactions(transactions);
     return { transactions: combined.transactions, coverage };
 }
