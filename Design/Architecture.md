@@ -13,7 +13,7 @@ flowchart TB
     Local["Local SQLite on loopback"]
     Session["Session state on non-loopback deployments"]
     Report["Reporting snapshot"]
-    Dashboards["Monthly, yearly, category, account, and recurring dashboards"]
+    Dashboards["Monthly overview with category and account charts, yearly overview, and recurring charges"]
     Export["Consolidated CSV download"]
     Chat["Spending chat"]
     Client["Server-side Groq client"]

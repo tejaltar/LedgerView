@@ -1,0 +1,29 @@
+@media screen {
+  [data-testid="stMain"]:has(.st-key-ledger_workspace) {
+    --ledger-toolbar-space: 4rem;
+    --ledger-workspace-height: calc(100dvh - var(--ledger-toolbar-space));
+    overflow: hidden;
+  }
+
+  [data-testid="stMainBlockContainer"]:has(.st-key-ledger_workspace) {
+    padding-block: var(--ledger-toolbar-space) 0;
+  }
+
+  .st-key-ledger_workspace {
+    flex: 0 0 var(--ledger-workspace-height);
+    block-size: var(--ledger-workspace-height);
+    max-block-size: var(--ledger-workspace-height);
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .st-key-ledger_workspace > .st-key-workspace_tab {
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+
+  .st-key-workspace_tab [data-testid="stTabPanel"] {
+    overscroll-behavior-y: contain;
+    padding-block-end: 1.5rem;
+  }
+}

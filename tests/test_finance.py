@@ -107,6 +107,12 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(report["six_month_averages"]["unverified_months_with_activity"], ["2026-03"])
         self.assertEqual(report["six_month_averages"]["average_cents"]["groceries_and_dining"], 7333)
         self.assertEqual(report["month_to_date"]["prior"]["total_cents"], 5000)
+        self.assertFalse(report["month_to_date"]["current_coverage_verified"])
+        self.assertFalse(report["month_to_date"]["prior_coverage_verified"])
+
+        report = reporting_snapshot(bank, "2026-02-15", coverage=coverage)
+        self.assertTrue(report["month_to_date"]["current_coverage_verified"])
+        self.assertTrue(report["month_to_date"]["prior_coverage_verified"])
 
     def test_sample_statements_exercise_all_dashboard_metrics(self):
         rows, coverage = [], []

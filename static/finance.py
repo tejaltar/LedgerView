@@ -497,7 +497,8 @@ def reporting_snapshot(transactions, today, month=None, account_ids=(), coverage
     for row in filtered:
         by_month[row["date"][:7]].append(row)
     coverage_by_month = defaultdict(set)
-    for account, start, end in _merge_coverage(coverage):
+    merged_coverage = list(_merge_coverage(coverage))
+    for account, start, end in merged_coverage:
         if account_ids and account not in account_ids:
             continue
         pointer = start.replace(day=1)
@@ -513,16 +514,23 @@ def reporting_snapshot(transactions, today, month=None, account_ids=(), coverage
     prev_day = min(current.day, calendar.monthrange(month_before.year, month_before.month)[1])
     prior_end = month_before.replace(day=prev_day)
     this_start = current.replace(day=1)
+
+    def coverage_verified(start, end):
+        covered = {account for account, lo, hi in merged_coverage if lo <= start and end <= hi}
+        return bool(account_names) and set(account_names) <= covered
+
     same_period = {
         "current_start": this_start.isoformat(), "current_end": current.isoformat(),
         "prior_start": month_before.isoformat(), "prior_end": prior_end.isoformat(),
+        "current_coverage_verified": coverage_verified(this_start, current),
+        "prior_coverage_verified": coverage_verified(month_before, prior_end),
         "current": _summary(row for row in filtered if this_start.isoformat() <= row["date"] <= current.isoformat()),
         "prior": _summary(row for row in filtered if month_before.isoformat() <= row["date"] <= prior_end.isoformat()),
     }
     change = same_period["current"]["total_cents"] - same_period["prior"]["total_cents"]
     prior_total = same_period["prior"]["total_cents"]
     same_period["change_cents"] = change
-    same_period["change_percent"] = round(change / abs(prior_total) * 100, 2) if prior_total else None
+    same_period["change_percent"] = round(change / prior_total * 100, 2) if prior_total > 0 else None
     same_period["category_changes_cents"] = {
         key: same_period["current"]["categories"].get(key, 0) - same_period["prior"]["categories"].get(key, 0)
         for key in CATEGORIES

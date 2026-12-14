@@ -1,12 +1,14 @@
 """LedgerView's Streamlit interface."""
 
 import calendar
+import re
 import sqlite3
 from datetime import date
 from pathlib import Path
 
 import plotly.graph_objects as go
 import streamlit as st
+from plotly.subplots import make_subplots
 
 from static.finance import (
     categorize_transactions, clear_sample_transactions, deduplicate_transactions,
@@ -20,13 +22,15 @@ from utils.statement_import import (
 )
 
 PAGES = (
-    "Data upload", "Monthly overview", "Spend by category", "Spend by account",
-    "Recurring charges", "Yearly overview", "Spending chat",
+    "Data upload", "Monthly overview", "Recurring charges", "Yearly overview", "Spending chat",
 )
 STORE = Path(__file__).resolve().parent / ".ledgerview" / "ledger.sqlite3"
 COLORS = ("#684bd5", "#9679e5", "#4e9e91", "#df955d", "#5482ce", "#c86c9c", "#8779a8", "#d0aa52")
 LOOPBACK_ADDRESSES = {"127.0.0.1", "::1", "localhost"}
 MAX_FILE_BYTES = 15 * 1024 * 1024
+MONTH_SUMMARY_QUESTIONS = {
+    "what changed this month", "what changed in the current month", "what changed in current month",
+}
 
 
 @st.cache_data(show_spinner=False)
@@ -240,7 +244,7 @@ def merge_accounts(saved):
 
 def upload_page(saved, active):
     state = st.session_state
-    st.title("Data upload")
+    st.header("Data upload")
     left, right = st.columns((2, 1))
     with right:
         st.subheader("Before you upload")
@@ -272,7 +276,17 @@ def upload_page(saved, active):
     if not state.show_sample:
         merge_accounts(saved)
 
-    st.subheader("Consolidated transactions")
+    title, actions = st.columns((3, 2), vertical_alignment="center")
+    title.subheader("Consolidated transactions")
+    export_rows = saved["transactions"] if state.queue else active["transactions"]
+    if export_rows:
+        actions.download_button(
+            "Export Consolidated Transactions CSV",
+            export_csv(export_rows),
+            "sample-transactions.csv" if state.show_sample else "consolidated-transactions.csv",
+            "text/csv",
+            help="Exports saved transactions. Confirm the pending import to include its rows." if state.queue else None,
+        )
     if not state.queue:
         st.caption("Sample data" if state.show_sample else "Saved uploads")
         display_transactions(active["transactions"], "Add a CSV to see consolidated transactions here.")
@@ -311,7 +325,7 @@ def report_scope(page, ledger, as_of):
     if page == "Yearly overview":
         year = period.selectbox("Year", years)
         month = f"{year}-01"
-    elif page in ("Monthly overview", "Spend by category", "Spend by account"):
+    elif page == "Monthly overview":
         options = sorted(
             {f"{year}-{number:02d}" for year in years for number in range(1, 13)
              if f"{year}-{number:02d}" <= current_month} | months | {current_month},
@@ -325,7 +339,7 @@ def report_scope(page, ledger, as_of):
         "Account", ["", *sorted(accounts, key=accounts.get)],
         format_func=lambda key: accounts[key] if key else "All accounts",
     )
-    return month, account_id, reporting_snapshot(
+    return month, reporting_snapshot(
         rows, as_of, month, [account_id] if account_id else [], ledger["coverage"],
     )
 
@@ -354,47 +368,83 @@ def show_metrics(current, prior, comparison):
     st.caption(f"Compared with {comparison}." if prior.get("transaction_count") else f"No transactions to compare for {comparison}.")
 
 
-def chart_layout(fig, *, currency_axis=False):
-    fig.update_layout(margin=dict(l=12, r=12, t=12, b=16), height=350)
+def chart_layout(fig, *, currency_axis=False, key=None, height=350, top_padding=12):
+    fig.update_layout(margin=dict(l=12, r=12, t=top_padding, b=16), height=height)
     if currency_axis:
         fig.update_yaxes(tickprefix="$", tickformat=",.0f")
-    st.plotly_chart(fig)
+    st.plotly_chart(fig, key=key)
 
 
-def month_series(report, year):
-    return [
-        report["monthly"].get(f"{year}-{month:02d}", {}).get("total_cents", 0) / 100
-        for month in range(1, 13)
-    ]
+def month_series(report, year, field="total_cents", *, missing=0):
+    values = []
+    for month in range(1, 13):
+        summary = report["monthly"].get(f"{year}-{month:02d}")
+        values.append(summary[field] / 100 if summary is not None else missing)
+    return values
 
 
-def monthly_page(report, month, account_id, ledger):
+def monthly_category_chart(entries):
+    st.subheader("Spend by category")
+    positive = [(label, cents / 100) for label, cents in sorted(entries, key=lambda entry: -entry[1]) if cents > 0]
+    if not positive:
+        st.info("No categories with positive net spending for this period.")
+        return
+    labels, values = zip(*positive)
+    chart_layout(go.Figure(go.Pie(
+        labels=labels, values=values, hole=.65, marker_colors=COLORS, sort=False,
+        hovertemplate="%{label}: $%{value:,.2f} (%{percent})<extra></extra>",
+    )), key="monthly_category_chart")
+    if len(positive) != len(entries):
+        st.caption("Shares use categories with positive net spending.")
+
+
+def monthly_account_chart(entries):
+    st.subheader("Spend by account")
+    if not entries:
+        st.info("No spending for this period.")
+        return
+    labels, amounts = zip(*sorted(entries, key=lambda entry: -entry[1]))
+    figure = go.Figure(go.Bar(
+        y=labels, x=[cents / 100 for cents in amounts], orientation="h", marker_color=COLORS[0],
+        hovertemplate="%{y}: $%{x:,.2f}<extra></extra>",
+    ))
+    figure.update_xaxes(tickprefix="$", tickformat=",.0f")
+    figure.update_yaxes(autorange="reversed", automargin=True)
+    chart_layout(figure, key="monthly_account_chart")
+
+
+def monthly_page(report, month):
     selected = date.fromisoformat(f"{month}-01")
     previous_month = selected.replace(month=selected.month - 1) if selected.month > 1 else selected.replace(
         year=selected.year - 1, month=12,
     )
     show_metrics(report["selected"], report["previous"], month_label(previous_month.isoformat()[:7]))
-    left, right = st.columns((2, 1))
-    with left:
-        st.subheader("Spending by month")
-        fig = go.Figure(go.Bar(
-            x=list(calendar.month_abbr)[1:], y=month_series(report, selected.year),
+    st.subheader("Spending and savings by month")
+    months = list(calendar.month_abbr)[1:]
+    fig = go.Figure([
+        go.Bar(
+            name="Spending", x=months, y=month_series(report, selected.year, missing=None),
             marker_color=[COLORS[0] if num == selected.month else "#D7CBF7" for num in range(1, 13)],
-            hovertemplate="%{x}: $%{y:,.2f}<extra></extra>",
-        ))
-        chart_layout(fig, currency_axis=True)
+            hovertemplate="%{y:$,.2f}<extra>Spending</extra>",
+        ),
+        go.Scatter(
+            name="Savings", x=months, y=month_series(report, selected.year, "savings_cents", missing=None),
+            mode="lines+markers", line={"color": "#237F74", "width": 3},
+            hovertemplate="%{y:$,.2f}<extra>Savings</extra>",
+        ),
+    ])
+    fig.update_layout(hovermode="x unified", legend={"orientation": "h", "y": 1.04, "yanchor": "bottom"})
+    fig.update_yaxes(zeroline=True)
+    chart_layout(fig, currency_axis=True)
+
+    categories = [(label.title(), cents) for label, cents in report["selected"]["categories"].items()]
+    spending = report["selected"]["accounts"]
+    accounts = [(account["name"], spending.get(key, 0)) for key, account in report["account_labels"].items()]
+    left, right = st.columns(2)
+    with left:
+        monthly_category_chart(categories)
     with right:
-        st.subheader("Top categories")
-        rows = sorted(report["selected"]["categories"].items(), key=lambda item: item[1], reverse=True)
-        if rows:
-            st.dataframe([{"Category": label.title(), "Spend": cents / 100} for label, cents in rows[:5]],
-                         hide_index=True, column_config={"Spend": st.column_config.NumberColumn(format="dollar")})
-        else:
-            st.info("No spending for this period.")
-    st.subheader("Recent transactions")
-    rows = [row for row in ledger["transactions"] if row["date"].startswith(month)
-            and (not account_id or row["account_id"] == account_id)]
-    display_transactions(rows[-6:], "No transactions for this period.")
+        monthly_account_chart(accounts)
 
 
 def yearly_page(report, month, as_of):
@@ -407,56 +457,27 @@ def yearly_page(report, month, as_of):
         current, prior = report["yearly"].get(str(year), {}), report["yearly"].get(str(year - 1), {})
         label = str(year - 1)
     show_metrics(current, prior, label)
-    st.subheader("Monthly spending comparison")
+
+    st.subheader("Monthly spending and savings comparison")
     months = list(calendar.month_abbr)[1:]
-    figure = go.Figure([
-        go.Bar(name=str(year - 1), x=months, y=month_series(report, year - 1), marker_color="#D7CBF7"),
-        go.Bar(name=str(year), x=months, y=month_series(report, year), marker_color=COLORS[0]),
-    ])
-    figure.update_layout(barmode="group")
-    chart_layout(figure, currency_axis=True)
-
-
-def category_page(report):
-    rows = sorted(report["selected"]["categories"].items(), key=lambda item: item[1], reverse=True)
-    if not rows:
-        st.info("No spending for this period.")
-        return
-    shares = report["category_shares_pct"]
-    positive = [(label.title(), cents / 100) for label, cents in rows if cents > 0]
-    left, right = st.columns((2, 1))
-    with left:
-        if positive:
-            labels, amounts = zip(*positive)
-            chart_layout(go.Figure(go.Pie(labels=labels, values=amounts, hole=.65, marker_colors=COLORS)))
-        else:
-            st.info("The donut chart shows categories with positive net spending.")
-    with right:
-        st.dataframe([
-            {"Category": label.title(), "Spend": cents / 100, "Share": shares.get(label, 0) / 100}
-            for label, cents in rows
-        ], hide_index=True, column_config={
-            "Spend": st.column_config.NumberColumn(format="dollar"),
-            "Share": st.column_config.NumberColumn(format="percent"),
-        })
-        st.caption("Shares are based on categories with positive net spending.")
-
-
-def account_page(report):
-    spending = report["selected"]["accounts"]
-    rows = [
-        {"Account": account["name"], "Type": account_type(account["type"]), "Spend": spending.get(key, 0) / 100}
-        for key, account in report["account_labels"].items()
-    ]
-    if not rows:
-        st.info("Import statements to compare accounts.")
-        return
-    rows.sort(key=lambda row: row["Spend"], reverse=True)
-    st.metric("Consolidated spending", money(report["selected"]["total_cents"]))
-    chart_layout(go.Figure(go.Bar(
-        x=[row["Account"] for row in rows], y=[row["Spend"] for row in rows], marker_color=COLORS[0],
-    )), currency_axis=True)
-    st.dataframe(rows, hide_index=True, column_config={"Spend": st.column_config.NumberColumn(format="dollar")})
+    figure = make_subplots(
+        rows=2, cols=1, shared_xaxes=True, subplot_titles=("Spending", "Savings"),
+        vertical_spacing=.16,
+    )
+    for row, field, missing in ((1, "total_cents", 0), (2, "savings_cents", None)):
+        for comparison_year, color in ((year - 1, "#D7CBF7"), (year, COLORS[0])):
+            year_label = str(comparison_year)
+            figure.add_trace(go.Bar(
+                name=year_label, legendgroup=year_label, offsetgroup=year_label, showlegend=row == 1,
+                x=months, y=month_series(report, comparison_year, field, missing=missing),
+                marker_color=color, hovertemplate="%{y:$,.2f}<extra>%{fullData.name}</extra>",
+            ), row=row, col=1)
+    figure.update_annotations(x=0, xanchor="left", font_size=15)
+    figure.update_layout(
+        barmode="group",
+        legend={"orientation": "h", "x": 1, "xanchor": "right", "y": 1.08, "yanchor": "bottom"},
+    )
+    chart_layout(figure, currency_axis=True, key="yearly_monthly_comparison", height=580, top_padding=48)
 
 
 def recurring_page(report):
@@ -501,8 +522,56 @@ def chat_metrics(report, dataset):
     }
 
 
+def chat_markdown(reply):
+    # Escape currency so Streamlit's math renderer cannot treat it as LaTeX.
+    reply = re.sub(r"(?<!\\)\$(?=\d)", lambda _: r"\$", reply)
+    return re.sub(r"(?<!\\)!(?=\[)", lambda _: r"\!", reply)
+
+
+def month_summary(period):
+    def dates(side):
+        start = date.fromisoformat(period[f"{side}_start"])
+        end = date.fromisoformat(period[f"{side}_end"])
+        month = calendar.month_abbr[start.month]
+        days = str(start.day) if start.day == end.day else f"{start.day}–{end.day}"
+        return f"{month} {days}, {start.year}"
+
+    current_dates, prior_dates = dates("current"), dates("prior")
+    delta = period["change_cents"]
+    percentage = period["change_percent"]
+    current_total = money(period["current"]["total_cents"])
+    prior_total = money(period["prior"]["total_cents"])
+    have_current = period["current"]["transaction_count"] or period["current_coverage_verified"]
+    have_prior = period["prior"]["transaction_count"] or period["prior_coverage_verified"]
+    if have_current and have_prior:
+        movement = "rose" if delta > 0 else "fell"
+        difference = f"**{money(abs(delta))}**" + (f" ({abs(percentage):.1f}%)" if percentage is not None else "")
+        change = f"Net spending {movement} by {difference}, from {prior_total} to {current_total}." if delta else (
+            f"Net spending was unchanged at **{current_total}**."
+        )
+    elif have_current:
+        change = f"Net spending was **{current_total}**. There’s no verified prior-period spending to compare."
+    elif have_prior:
+        change = f"Prior-period net spending was **{prior_total}**. There’s no verified current-period spending to compare."
+    else:
+        change = "There isn’t enough statement data to compare spending."
+
+    sections = [f"**Month-to-date spending**\n\n{current_dates} vs. {prior_dates}", change]
+    if have_current and have_prior:
+        changes = sorted(period["category_changes_cents"].items(), key=lambda item: abs(item[1]), reverse=True)
+        bullets = [
+            f"- **{name.title()}** {'rose' if value > 0 else 'fell'} by {money(abs(value))}."
+            for name, value in changes[:3] if value
+        ]
+        if bullets:
+            sections.append("**Biggest changes**\n\n" + "\n".join(bullets))
+    if not (period["current_coverage_verified"] and period["prior_coverage_verified"]):
+        sections.append("Statement coverage is unverified for at least one of these date ranges.")
+    return "\n\n".join(sections)
+
+
 def chat_page(report, dataset):
-    st.caption("Chat sends your question and derived spending metrics to Groq.")
+    st.caption("The month-to-date summary uses your ledger directly. Other questions send derived spending metrics to Groq.")
     history_key = (dataset, tuple(report["account_labels"]))
     state = st.session_state
     if state.get("chat_scope") != history_key:
@@ -512,6 +581,8 @@ def chat_page(report, dataset):
         with st.chat_message("assistant" if message["role"] == "error" else message["role"]):
             if message["role"] == "error":
                 st.warning(message["content"])
+            elif message["role"] == "assistant":
+                st.markdown(chat_markdown(message["content"]), anchors=False)
             else:
                 st.text(message["content"])
     if not report["account_labels"]:
@@ -529,6 +600,9 @@ def chat_page(report, dataset):
         return
     history = [message for message in state.chat if message["role"] != "error"][-8:]
     state.chat.append({"role": "user", "content": question.strip()})
+    if question.strip().casefold().rstrip("?!.") in MONTH_SUMMARY_QUESTIONS:
+        state.chat.append({"role": "assistant", "content": month_summary(report["month_to_date"])})
+        st.rerun()
     with st.spinner("Reviewing the spending figures…"):
         result = GroqClient().answer(question.strip(), chat_metrics(report, dataset), history)
     state.chat.append({"role": "error" if result.error else "assistant", "content": result.error or result.answer})
@@ -537,40 +611,36 @@ def chat_page(report, dataset):
 
 def main():
     st.set_page_config(page_title="LedgerView — Financial Tracker", layout="wide")
+    st.html(Path(__file__).resolve().parent / "static" / "workspace_scroll.css")
     saved = initialize()
     state = st.session_state
     active = sample_ledger(demo_inputs()) if state.show_sample else saved
     dataset = "Sample data" if state.show_sample else "Uploaded data"
     as_of = SAMPLE_DATE if state.show_sample else date.today().isoformat()
-    with st.sidebar:
+    with st.container(key="ledger_workspace"):
         st.title("LedgerView")
-        page = st.radio("Workspace", PAGES)
         st.caption(dataset)
-        if active["transactions"]:
-            st.download_button(
-                "Export CSV", export_csv(active["transactions"]),
-                "sample-transactions.csv" if state.show_sample else "consolidated-transactions.csv", "text/csv",
-            )
-    if notice := state.pop("notice", None):
-        st.success(notice)
-    if page == "Data upload":
-        upload_page(saved, active)
-        return
-    state.visible_upload_ids = set()
-    st.title(page)
-    month, account_id, report = report_scope(page, active, as_of)
-    if page == "Monthly overview":
-        monthly_page(report, month, account_id, active)
-    elif page == "Yearly overview":
-        yearly_page(report, month, as_of)
-    elif page == "Spend by category":
-        category_page(report)
-    elif page == "Spend by account":
-        account_page(report)
-    elif page == "Recurring charges":
-        recurring_page(report)
-    elif page == "Spending chat":
-        chat_page(report, dataset)
+        if state.get("workspace_tab", PAGES[0]) not in PAGES:
+            state.workspace_tab = PAGES[0]
+        tabs = st.tabs(PAGES, key="workspace_tab", on_change="rerun", height="stretch")
+        page = state.workspace_tab
+        with tabs[PAGES.index(page)]:
+            if notice := state.pop("notice", None):
+                st.success(notice)
+            if page == "Data upload":
+                upload_page(saved, active)
+                return
+            state.visible_upload_ids = set()
+            st.header(page)
+            month, report = report_scope(page, active, as_of)
+            if page == "Monthly overview":
+                monthly_page(report, month)
+            elif page == "Yearly overview":
+                yearly_page(report, month, as_of)
+            elif page == "Recurring charges":
+                recurring_page(report)
+            elif page == "Spending chat":
+                chat_page(report, dataset)
 
 
 if __name__ == "__main__":
