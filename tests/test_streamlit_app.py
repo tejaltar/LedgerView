@@ -49,7 +49,7 @@ class StreamlitMigrationTests(unittest.TestCase):
                 self.assertFalse(app.exception)
                 self.assertEqual(app.session_state["workspace_tab"], "Data upload")
                 self.assertEqual([tab.label for tab in app.tabs], [
-                    "Data upload", "Monthly overview", "Recurring charges", "Yearly overview", "Spending chat",
+                    "Data upload", "Monthly overview", "Yearly overview", "Recurring charges", "AI Assistant",
                 ])
                 self.assertFalse(app.sidebar.radio)
                 self.assertEqual(len(app.dataframe[0].value), 567)
@@ -118,7 +118,7 @@ class StreamlitMigrationTests(unittest.TestCase):
             "utils.llm_agent.GroqClient.answer", return_value=ChatResult(answer=reply),
         ) as answer, patch("utils.ledger_store.load_ledger", return_value={"transactions": [], "coverage": [], "revision": 0}):
             app = AppTest.from_file(str(ROOT / "streamlit_app.py")).run()
-            app.session_state["workspace_tab"] = "Spending chat"
+            app.session_state["workspace_tab"] = "AI Assistant"
             app.run()
             app.chat_input[0].set_value("How much did I spend?").run()
             self.assertFalse(app.exception)
@@ -135,8 +135,9 @@ class StreamlitMigrationTests(unittest.TestCase):
             "utils.ledger_store.load_ledger", return_value={"transactions": [], "coverage": [], "revision": 0},
         ):
             app = AppTest.from_file(str(ROOT / "streamlit_app.py")).run()
-            app.session_state["workspace_tab"] = "Spending chat"
+            app.session_state["workspace_tab"] = "AI Chat"
             app.run()
+            self.assertEqual(app.session_state["workspace_tab"], "AI Assistant")
             next(button for button in app.button if button.label == "What changed this month?").click().run()
             self.assertFalse(app.exception)
             text = next(message.value for message in app.markdown if "**Month-to-date spending**" in message.value)

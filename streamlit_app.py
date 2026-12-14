@@ -22,7 +22,7 @@ from utils.statement_import import (
 )
 
 PAGES = (
-    "Data upload", "Monthly overview", "Recurring charges", "Yearly overview", "Spending chat",
+    "Data upload", "Monthly overview", "Yearly overview", "Recurring charges", "AI Assistant",
 )
 STORE = Path(__file__).resolve().parent / ".ledgerview" / "ledger.sqlite3"
 COLORS = ("#684bd5", "#9679e5", "#4e9e91", "#df955d", "#5482ce", "#c86c9c", "#8779a8", "#d0aa52")
@@ -620,7 +620,9 @@ def main():
     with st.container(key="ledger_workspace"):
         st.title("LedgerView")
         st.caption(dataset)
-        if state.get("workspace_tab", PAGES[0]) not in PAGES:
+        if state.get("workspace_tab") in ("Spending chat", "LedgerLens", "AI Chat"):
+            state.workspace_tab = "AI Assistant"
+        elif state.get("workspace_tab", PAGES[0]) not in PAGES:
             state.workspace_tab = PAGES[0]
         tabs = st.tabs(PAGES, key="workspace_tab", on_change="rerun", height="stretch")
         page = state.workspace_tab
@@ -639,7 +641,7 @@ def main():
                 yearly_page(report, month, as_of)
             elif page == "Recurring charges":
                 recurring_page(report)
-            elif page == "Spending chat":
+            elif page == "AI Assistant":
                 chat_page(report, dataset)
 
 

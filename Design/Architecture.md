@@ -15,7 +15,7 @@ flowchart TB
     Report["Reporting snapshot"]
     Dashboards["Monthly overview with category and account charts, yearly overview, and recurring charges"]
     Export["Consolidated CSV download"]
-    Chat["Spending chat"]
+    Chat["AI Assistant"]
     Client["Server-side Groq client"]
     Groq["Groq Chat Completions"]
 

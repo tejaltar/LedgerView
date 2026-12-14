@@ -1,6 +1,6 @@
 # LedgerView
 
-A Streamlit financial tracker for bank and credit card CSVs. It consolidates transactions into one ledger, shows spending dashboards, exports the data as CSV, and uses Groq for spending chat.
+A Streamlit financial tracker for bank and credit card CSVs. It consolidates transactions into one ledger, shows spending dashboards, exports the data as CSV, and uses Groq to power the AI Assistant.
 
 ## Run locally
 
@@ -19,7 +19,7 @@ Open [http://127.0.0.1:8501](http://127.0.0.1:8501). LedgerView opens with ficti
 1. Open **Data upload** and add one or more CSVs up to 15 MB each. Use a date and either a signed amount or debit and credit columns.
 2. Assign each CSV an account name and type. Reuse an account name for statements from the same account. A signed bank export normally shows spending as negative and a signed credit card export shows spending as positive. Use **Reverse amount signs** if the file uses the opposite convention.
 3. Review the automatically consolidated preview, resolve flagged transfers and matching accounts, and select **Confirm import**. **Clear files** clears the queue or closes the sample view. **Export Consolidated Transactions CSV** downloads the saved ledger or the active sample from the **Data upload** tab.
-4. Use the tabs across the top to explore the monthly and yearly overviews, recurring charges, and spending chat. The monthly overview includes spending by category and account. Savings is income minus net spending. Annual comparisons for a year in progress use the same elapsed period last year.
+4. Use the tabs across the top to explore the monthly and yearly overviews, recurring charges, and the AI Assistant. The monthly overview includes spending by category and account. Savings is income minus net spending. Annual comparisons for a year in progress use the same elapsed period last year.
 
 Coverage dates are optional and help distinguish a period with zero spending from a gap in the statements.
 
